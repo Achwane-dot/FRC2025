@@ -1,0 +1,130 @@
+package frc.robot.subsystems;
+
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+
+import com.revrobotics.spark.SparkMax;
+
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.ArmConstants;
+
+
+public class ArmSubsystem extends SubsystemBase {
+     private final SparkMax armMotor = new SparkMax(ArmConstants.kMotorPort, MotorType.kBrushless);
+
+     public boolean isFinished = false;
+
+     private static final double INTAKE_POSITION = 88.0;
+     private double lowerLow = 65;
+     private double lowerHigh = 64;
+
+     private double midLow = 51;
+     private double midHigh = 50; // 41;
+
+     private double upperLow = 1;
+     private double upperHigh = 0;
+
+     public boolean isRaising = false;
+     // public boolean isLowering = false;
+
+     public double currentState = 2;
+     private RelativeEncoder armEncoder;
+     private double currentPosition;     
+
+     public ArmSubsystem(ElevatorSubsystem elevatorSubsystem) {
+          armEncoder = armMotor.getEncoder();
+
+          armEncoder.setPosition(0);
+     }
+
+     public void stop() {
+          armMotor.set(0);
+     }
+
+     // public void reset() {
+     //      armEncoder.setPosition(0);
+     // }
+
+     public boolean testBounds(double low, double high) {
+          // if ((isRaising && currentPosition < low) || (isLowering && currentPosition > high)) {
+          //      armMotor.set(0);
+          //      isFinished = true;
+          //      isRaising = false;
+          //      isLowering = false;
+          //      return true;
+          // }
+
+          if ((isRaising && currentPosition < low) || (!isRaising && currentPosition > high)) {
+               armMotor.set(0);
+               isFinished = true;
+               isRaising = false;
+               return true;
+          }
+
+          return false;
+     }
+
+     public void gotoLower() {
+          if (testBounds(lowerLow, lowerHigh)) {
+               currentState = 0;
+               return;
+          }
+
+          if (currentPosition < lowerLow) {
+               raiseArm();
+          }
+
+          if (currentPosition > lowerHigh) {
+               lowerArm();
+          }
+     }
+
+     public void raiseArm() {
+          armMotor.set(.25);
+     }
+
+     public void lowerArm() {
+          armMotor.set(-.25);
+     }
+
+     public void gotoMid() {
+          double cp = armEncoder.getPosition();
+
+          if (testBounds(midLow, midHigh)) {
+               currentState = 1;
+               return;
+          }
+
+          if (cp < midLow) {
+               raiseArm();
+          }
+
+          if (cp > midHigh) {
+               lowerArm();
+          }
+     }
+
+     public void gotoHigh() {
+          if (testBounds(upperLow, upperHigh)) {
+               currentState = 2;
+               return;
+          }
+
+          if (currentPosition < upperLow) {
+               raiseArm();
+          }
+
+          if (currentPosition > upperHigh) {
+               lowerArm();
+          }
+     }
+
+     @Override
+     public void periodic() {
+          SmartDashboard.putNumber("Arm Encoder", currentPosition);
+          currentPosition = armEncoder.getPosition();
+
+          // TODO: Check state of elevator
+     }
+}

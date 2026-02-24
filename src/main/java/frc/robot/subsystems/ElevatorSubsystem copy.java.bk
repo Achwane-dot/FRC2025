@@ -1,0 +1,162 @@
+//OLD CODE
+
+// package frc.robot.subsystems;
+
+// import com.revrobotics.spark.SparkMax;
+// import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+// import com.revrobotics.spark.config.SparkMaxConfig;
+// import com.revrobotics.spark.SparkBase.PersistMode;
+// import com.revrobotics.spark.SparkBase.ResetMode;
+// import com.revrobotics.spark.SparkLowLevel.MotorType;
+
+// import com.revrobotics.RelativeEncoder;
+// import edu.wpi.first.wpilibj.DigitalInput;
+// import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+// import edu.wpi.first.wpilibj2.command.SubsystemBase;
+// import frc.robot.Constants.ElevatorConstants;
+
+// public class ElevatorSubsystem extends SubsystemBase {
+//     private final SparkMax elevatorMotor = new SparkMax(ElevatorConstants.kMotorPort, MotorType.kBrushless); // CAN ID 1
+
+//     public void startElevator() {          
+//         elevatorMotor.set(1);
+//    }
+
+//    public void stopElevator() {
+//         elevatorMotor.set(0);
+//    }
+//     // Limit switches for safety
+//     private final DigitalInput lowerOpticalSensor = new DigitalInput(2); // DIO port 0
+//     private final DigitalInput upperOpticalSensor = new DigitalInput(0);
+
+//     private double _bottomPosition = 0;
+//     private double _levelOnePosition = 0;
+//     private double _levelTwoPosition = 0;
+//     private double _levelThreePosition = 0;
+
+//     public boolean isRaising = false;
+//     public boolean isFinished = false;
+
+//     public double currentState = 0;
+
+//     private RelativeEncoder _encoder;
+//     private double _currentPosition;
+
+//     public ElevatorSubsystem() {
+
+//         SparkMaxConfig config = new SparkMaxConfig();
+//         config
+//             .idleMode(IdleMode.kBrake);
+
+//         elevatorMotor.configure(config, ResetMode.kNoResetSafeParameters, PersistMode.kNoPersistParameters);
+
+//         _encoder = elevatorMotor.getEncoder();
+//         _encoder.setPosition(0);
+//     }
+
+//     public boolean checkStop(double position) {
+//         if ((isRaising && _currentPosition >= position) || (!isRaising && _currentPosition <= position)) {
+//             elevatorMotor.set(0);
+//             isFinished = true;
+//             isRaising = false;
+//             return true;
+//         }
+
+//         return false;
+//     }
+
+//     private void move(double targetPosition) {
+//         if (_currentPosition < targetPosition) {
+//             raise();
+//         }
+
+//         if (_currentPosition > targetPosition) {
+//             lower();
+//         }
+//     }
+
+//     private void raise() {
+//         elevatorMotor.set(.25);
+//     }
+
+//     private void lower() {
+//         elevatorMotor.set(-.25);
+//     }
+
+//     public void gotoLowerLimit() {
+//         if (checkStop(_bottomPosition)) {
+//             currentState = 0;
+//             stop();
+//             isFinished = true;
+//         } else {
+//             move(_bottomPosition);
+//         }
+//     }
+
+//     public void levelOne() {
+//         if (checkStop(_levelOnePosition)) {
+//             currentState = 1;
+//             stop();
+//             isFinished = true;
+//         } else {
+//             move(_levelOnePosition);
+//         }
+//     }
+
+//     public void levelTwo() {
+//         if (checkStop(_levelTwoPosition)) {
+//             currentState = 2;
+//             stop();
+//             isFinished = true;
+//         } else {
+//             move(_levelTwoPosition);
+//         }
+//     }
+
+//     public void levelThree() {
+//         if (checkStop(_levelThreePosition)) {
+//             currentState = 3;
+//             stop();
+//             isFinished = true;
+//         } else {
+//             move(_levelThreePosition);
+//         }
+//     }
+
+//     public void moveUp() {
+//         elevatorMotor.set(.25);
+//     }
+
+//     public void moveDown() {
+//         elevatorMotor.set(-.25);
+//     }
+
+//     /** Stops the elevator */
+//     public void stop() {
+//         elevatorMotor.set(0);
+//     }
+
+//     @Override
+//     public void periodic() {
+//         _currentPosition = _encoder.getPosition();
+
+//         SmartDashboard.putNumber("Elevator encoder", elevatorMotor.getEncoder().getPosition());
+
+//         // if (isRaising && !upperOpticalSensor.get()) {
+//         //     stop();
+//         //     currentState = 3;
+//         //     isFinished = true;
+
+//         //     return;
+//         // }
+
+//         // if (!isRaising && lowerOpticalSensor.get()) {
+//         //     stop();
+//         //     currentState = 0;
+//         //     isFinished = true;
+//         //     return;
+//         // }
+//     }
+// }
+
+
